@@ -20,7 +20,7 @@ model that ignores status still sees the error.
 Pass a boto3 client: boto3.client("bedrock-runtime", region_name="us-east-1"). This module
 never imports boto3.
 """
-from .common import MAX_TURNS, SYSTEM_PROMPT, TurnLimitError, run_tool_call, to_text
+from .common import MAX_TURNS, SYSTEM_PROMPT, TurnLimitError, UnexpectedModelResponse, run_tool_call, to_text
 
 
 def tool_config(tool):
@@ -50,5 +50,8 @@ def run(tool, client, model_id, user_text, system=SYSTEM_PROMPT, max_turns=MAX_T
             if is_error and error_status:
                 result["status"] = "error"
             results.append({"toolResult": result})
+        if not results:
+            raise UnexpectedModelResponse(
+                "stopReason was 'tool_use' but the reply contained no toolUse block")
         messages.append({"role": "user", "content": results})
     raise TurnLimitError("the model was still calling tools after %d turns" % max_turns)

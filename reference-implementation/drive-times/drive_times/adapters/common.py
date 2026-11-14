@@ -18,6 +18,10 @@ class TurnLimitError(Exception):
     """The model kept calling tools past the turn limit. Stop rather than loop."""
 
 
+class UnexpectedModelResponse(Exception):
+    """The model's reply did not follow the tool-use protocol."""
+
+
 def run_tool_call(tool, name, arguments):
     """Run one model-requested tool call. Returns (payload, is_error). Never raises for a model mistake."""
     if name != tool.NAME:

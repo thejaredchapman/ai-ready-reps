@@ -3,7 +3,7 @@ import json
 import unittest
 
 from drive_times.adapters import bedrock
-from drive_times.adapters.common import MAX_TURNS, SYSTEM_PROMPT, TurnLimitError
+from drive_times.adapters.common import MAX_TURNS, SYSTEM_PROMPT, TurnLimitError, UnexpectedModelResponse
 from tests.fakes import GOOD_ARGS, make_tool
 
 
@@ -98,6 +98,14 @@ class Loop(unittest.TestCase):
         result = tool_result_of(client.requests[1])
         self.assertNotIn("status", result)
         self.assertIn("unknown tool", json.loads(result["content"][0]["text"])["error"])
+
+    def test_tool_use_stop_without_a_tool_use_block_is_a_readable_failure(self):
+        reply = {"stopReason": "tool_use", "output": {"message": {
+            "role": "assistant", "content": [{"text": "let me check"}]}}}
+        client = ScriptedBedrock([reply, final("unreachable")])
+        with self.assertRaises(UnexpectedModelResponse):
+            bedrock.run(make_tool(), client, "m", "q")
+        self.assertEqual(len(client.requests), 1)
 
     def test_turn_limit(self):
         client = ScriptedBedrock([tool_use("t%d" % i, GOOD_ARGS) for i in range(10)])
