@@ -1,5 +1,6 @@
 import io
 import json
+import traceback
 import unittest
 import urllib.error
 
@@ -161,6 +162,12 @@ class Result(unittest.TestCase):
             with self.assertRaises(UpstreamError):
                 make_tool(transport=FakeTransport(bad)).call(GOOD_ARGS)
 
+    def test_malformed_elements_are_upstream_errors(self):
+        for bad in [["x"], [None], [{"originIndex": "a"}], [{"destinationIndex": True}],
+                    [{"status": "bad"}], [{"distanceMeters": "far"}], [{"distanceMeters": True}]]:
+            with self.assertRaises(UpstreamError, msg=repr(bad)):
+                make_tool(transport=FakeTransport(bad)).call(GOOD_ARGS)
+
 
 class KeyAndBudget(unittest.TestCase):
     def test_missing_key_is_a_config_error(self):
@@ -179,6 +186,20 @@ class KeyAndBudget(unittest.TestCase):
             make_tool(transport=transport).call(GOOD_ARGS)
         self.assertNotIn(KEY, str(ctx.exception))
         self.assertIn("[redacted]", str(ctx.exception))
+
+    def test_key_is_fully_scrubbed_for_any_transport_exception(self):
+        for error, expected in [(UpstreamError("HTTP 403 for key " + KEY), UpstreamError),
+                                (RuntimeError("boom " + KEY), UpstreamError)]:
+            with self.assertRaises(expected) as ctx:
+                make_tool(transport=FakeTransport(error=error)).call(GOOD_ARGS)
+            exc = ctx.exception
+            self.assertNotIn(KEY, str(exc))
+            self.assertIn("[redacted]", str(exc))
+            self.assertIsNone(exc.__cause__)
+            self.assertIsNone(exc.__context__)
+            self.assertTrue(exc.__suppress_context__)
+            formatted = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+            self.assertNotIn(KEY, formatted)
 
     def test_call_budget(self):
         tool = make_tool(max_calls=2)

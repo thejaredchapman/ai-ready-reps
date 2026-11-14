@@ -226,16 +226,33 @@ class DriveTimesTool:
         if depart:
             body["departureTime"] = depart
         headers = {"Content-Type": "application/json", "X-Goog-Api-Key": key, "X-Goog-FieldMask": FIELD_MASK}
+        failure = None
         try:
             raw = self._transport.post(ROUTES_URL, headers, body)
         except ToolError as e:
-            raise type(e)(str(e).replace(key, "[redacted]"))
+            failure = type(e)(str(e).replace(key, "[redacted]"))
+        except Exception as e:
+            failure = UpstreamError("routing service call failed: " + str(e).replace(key, "[redacted]"))
+        if failure is not None:
+            # Raised outside the except block so the key-bearing original is not kept as __context__.
+            raise failure from None
         return self._result(raw, arguments, mode, depart, traffic, now)
 
     @staticmethod
     def _result(raw, arguments, mode, depart, traffic, now):
         if not isinstance(raw, list):
             raise UpstreamError("unexpected response from the routing service")
+        for item in raw:
+            if not isinstance(item, dict):
+                raise UpstreamError("unexpected response from the routing service")
+            for field in ("originIndex", "destinationIndex"):
+                if field in item and (not isinstance(item[field], int) or isinstance(item[field], bool)):
+                    raise UpstreamError("unexpected response from the routing service")
+            if "status" in item and not isinstance(item["status"], dict):
+                raise UpstreamError("unexpected response from the routing service")
+            if "distanceMeters" in item and (not isinstance(item["distanceMeters"], (int, float))
+                                             or isinstance(item["distanceMeters"], bool)):
+                raise UpstreamError("unexpected response from the routing service")
         elements = []
         for item in sorted(raw, key=lambda e: (e.get("originIndex", 0), e.get("destinationIndex", 0))):
             o, d = item.get("originIndex", 0), item.get("destinationIndex", 0)
