@@ -1386,6 +1386,7 @@ Unsure:     Stop and ask the rep.</pre>
     ['g','Post-sale','Prepare questions for a customer advisory board from feedback themes','Control: redact names and get approval.'],
     ['g','Field sales','Capture field visit notes by voice and have AI write them up','Control: approved tool, consent where required, and no sensitive spoken detail.'],
     ['g','Field sales','Convert handwritten visit notes into typed notes','Control: approved tool and no sensitive personal data.'],
+    ['g','Field sales','Let an AI assistant call an approved mapping tool for real drive times instead of guessing','Guardrails: IT-approved tool with its own key, business addresses only, read-only, results shown with their source and time, and a person confirms tight appointment windows in a mapping app. Developers: see the drive-times reference implementation.'],
     ['g','Sales ops','Create localized versions of marketing copy','Control: native review and Legal review of claims.'],
     ['g','Coaching','Create onboarding quizzes for new reps from internal playbooks','Control: approved sources, and Enablement verifies the answers.'],
     ['g','Post-sale','Suggest an agenda and talking points for a partner business review','Control: check partner data-sharing terms.'],
@@ -1478,6 +1479,7 @@ Unsure:     Stop and ask the rep.</pre>
     ['n','Sales ops','Connect an AI agent to your inbox with permission to send and delete','Hidden instructions or mistakes can cause real damage. Start read-only with approval for outside actions.'],
     ['n','Prospecting','Ask AI to evade spam filters or hide who is really sending','Deceptive, and it breaks sending rules.'],
     ['n','Field sales','Trust AI-estimated drive times or distances without checking a map','AI does not see live traffic or closures, and a missed appointment costs trust. Instead: confirm the plan in a mapping app.'],
+    ['n','Field sales','Send a rep\'s home address or a customer contact\'s home address to a mapping tool through an AI assistant','A home address is personal data, and the mapping vendor becomes another recipient. Instead: use office or business addresses, and get IT and Legal approval before any person-level location data leaves your systems.'],
     ['n','Negotiation','Paste a customer contract or MSA into a consumer or unapproved AI tool','Breaches confidentiality. Instead: an approved enterprise tool with Legal\'s written OK.'],
     ['n','Sales ops','Upload a CRM export with customer personal data to a free chatbot','Exposes personal data. Instead: use the approved tool or anonymize first.'],
     ['n','Sales ops','Enter payment card or bank details','Payment data never goes into AI tools.'],
@@ -1513,6 +1515,7 @@ Unsure:     Stop and ask the rep.</pre>
     ['g','Proposal','Extract key terms from order forms or contracts into a table with a document-processing workflow','Legal reads the source. Extraction can miss or misread a clause.'],
     ['g','Post-sale','Flag churn-risk wording in support tickets and notify the account owner','Flag only. A person decides what to do. Check for false alarms and bias.'],
     ['g','Sales ops','Score and route inbound leads with a model-based workflow','Keep the rules explainable, let a manager override, and review results for bias.'],
+    ['g','Sales ops','Estimate territory coverage by computing drive times from each office to account locations','Guardrails: company and office addresses only, never a rep\'s or contact\'s home. Use an approved tool and key, keep the results to the aggregate, and treat the numbers as estimates.'],
     ['s','Coaching','Practice with the approved cloud assistant on made-up account data before using real data','A safe sandbox for learning what it can and cannot do.'],
     ['n','Sales ops','Use a personal, free-trial, or self-service cloud AI account for company data','Shadow IT. Your company loses control, retention settings, and audit logs.'],
     ['n','Negotiation','Let an agent send quotes, discounts, or approvals to customers automatically','Pricing commitments need a person and your approval process.']
