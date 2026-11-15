@@ -2,7 +2,7 @@
 
 > **Status:** TEMPLATE. Replace everything in [BRACKETS] and have your Legal, IT, and Security teams review this document before you publish it internally.
 >
-> **Version:** 1.0  |  **Last updated:** November 4, 2026  |  **Vendor facts last checked:** November 4, 2026
+> **Version:** 1.0  |  **Last updated:** November 14, 2026  |  **Vendor facts last checked:** November 4, 2026
 >
 > **Source:** Adapted from the public AI Ready Reps site at https://aireadyreps.com by Jared Chapman. Released under the MIT License (see the repository). This is general information, not legal advice.
 
