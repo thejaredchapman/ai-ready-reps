@@ -829,9 +829,25 @@ Unsure:     Stop and ask the rep.</pre>
         <a class="btn ghost" href="https://github.com/thejaredchapman/callsheet" target="_blank" rel="noopener noreferrer">View the code and tests</a>
       </div>
     </div>
+
+    <div class="card">
+      <h3>8. Worked example: give the model a tool instead of letting it guess</h3>
+      <p class="muted" style="margin-top:8px">The basics tab rates "trust AI-estimated drive times" as red, because a model guesses. A developer can fix that by giving the model a <b>tool</b> that asks a real routing service. The model decides when to ask. Your code decides what is allowed.</p>
+      <ul class="clean">
+        <li><b>One tool, any provider.</b> The tool is defined once as plain JSON Schema. Small adapters convert it for Amazon Bedrock, Claude, OpenAI and Gemini, and each runs that provider's call, tool, result loop.</li>
+        <li><b>The key never reaches the model.</b> It lives on the tool side (an environment variable or AWS Secrets Manager) and is sent in a header, not a prompt.</li>
+        <li><b>Read-only, capped, and labelled.</b> The tool only asks for times. It limits each call to 10 origins and 10 destinations, stops after a set number of calls, and returns every answer with its source, time and a note that it is an estimate.</li>
+        <li><b>Business addresses only.</b> A tool can block obvious home-address wording, but your written policy is the real control.</li>
+        <li><b>Where it sits on the ladder.</b> It sends addresses to an outside service and reads back numbers. Treat it as rung 1 to 2 and have IT approve the key and the vendor terms.</li>
+      </ul>
+      <p class="small" style="margin-top:12px">Google's older Distance Matrix API is labelled legacy, so the example uses its replacement, the Routes API. Walking and cycling routes are beta at Google, and an app that shows them to people must show Google's warning.</p>
+      <div style="margin-top:12px">
+        <a class="btn" href="https://github.com/thejaredchapman/ai-ready-reps/tree/main/reference-implementation/drive-times" target="_blank" rel="noopener noreferrer">View the code and tests</a>
+      </div>
+    </div>
   </section>
 
-  <section id="compare" class="stack" aria-labelledby="t-compare" hidden>
+  <section id="compare"class="stack" aria-labelledby="t-compare" hidden>
     <div>
       <h2>Compare the AI tools</h2>
       <p class="muted" style="margin-top:8px;max-width:70ch">There are many AI tools, and each comes from a company with different strengths. Pick the ones you want side by side. These are directional profiles, not benchmarks. Model names, plans, and data terms change often, so confirm every row with the vendor and your IT team.</p>
@@ -1833,7 +1849,14 @@ Unsure:     Stop and ask the rep.</pre>
     s17: { pub: 'Microsoft', t: 'What is Microsoft Foundry?', u: 'https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry', how: 'direct', on: 'November 11, 2026', note: 'Page metadata shows ms.date August 13, 2026.' },
     s18: { pub: 'Microsoft', t: 'Data, privacy, and security for Foundry Models sold by Azure', u: 'https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy', how: 'direct', on: 'November 11, 2026', note: 'Page metadata shows ms.date May 18, 2026.' },
     s19: { pub: 'Microsoft', t: 'Deploy and use Claude models in Microsoft Foundry', u: 'https://learn.microsoft.com/en-us/azure/foundry/foundry-models/how-to/use-foundry-models-claude', how: 'direct', on: 'November 11, 2026', note: 'Page metadata shows ms.date September 21, 2026.' },
-    s20: { pub: 'Microsoft', t: 'Publish agents to Microsoft Copilot and Microsoft Teams', u: 'https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot', how: 'excerpt', on: 'November 11, 2026', note: 'Wording read from a search summary of the page, not the page itself.' }
+    s20: { pub: 'Microsoft', t: 'Publish agents to Microsoft Copilot and Microsoft Teams', u: 'https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot', how: 'excerpt', on: 'November 11, 2026', note: 'Wording read from a search summary of the page, not the page itself.' },
+    s21: { pub: 'Google', t: 'Distance Matrix API overview (Google Maps Platform)', u: 'https://developers.google.com/maps/documentation/distance-matrix/overview', how: 'direct', on: 'November 14, 2026', note: 'Google documentation. No page date was captured.' },
+    s22: { pub: 'Google', t: 'Routes API migration guide (Google Maps Platform)', u: 'https://developers.google.com/maps/documentation/routes/migrate-routes', how: 'direct', on: 'November 14, 2026', note: 'Google documentation. No page date was captured.' },
+    s23: { pub: 'Google', t: 'Compute a route matrix (Routes API guide)', u: 'https://developers.google.com/maps/documentation/routes/compute_route_matrix', how: 'direct', on: 'November 14, 2026', note: 'Google documentation. No page date was captured.' },
+    s24: { pub: 'Google', t: 'Method: computeRouteMatrix (Routes API reference)', u: 'https://developers.google.com/maps/documentation/routes/reference/rest/v2/TopLevel/computeRouteMatrix', how: 'direct', on: 'November 14, 2026', note: 'Google documentation. No page date was captured.' },
+    s25: { pub: 'Google', t: 'RouteTravelMode (Routes API reference)', u: 'https://developers.google.com/maps/documentation/routes/reference/rest/v2/RouteTravelMode', how: 'direct', on: 'November 14, 2026', note: 'Google documentation. No page date was captured.' },
+    s26: { pub: 'Google', t: 'Google Maps Platform Service Specific Terms', u: 'https://cloud.google.com/maps-platform/terms/maps-service-terms', how: 'direct', on: 'November 14, 2026', note: 'Page says "Last modified October 28, 2026". The page was read from the downloaded page text, because the fetch tool truncated it.' },
+    s27: { pub: 'Google', t: 'Routes API policies (Google Maps Platform)', u: 'https://developers.google.com/maps/documentation/routes/policies', how: 'direct', on: 'November 14, 2026', note: 'Google documentation. No page date was captured.' }
   };
   var VENDORS = [
     { id: 'claude', name: 'Anthropic Claude', status: 'direct', vendorDate: 'Anthropic privacy page dated August 18, 2026.',
@@ -1952,7 +1975,17 @@ Unsure:     Stop and ask the rep.</pre>
         ['Microsoft says a Foundry agent can be published to Teams and Microsoft Copilot. Sharing it with the organization needs approval from a Microsoft 365 admin.', ['s20']]
       ],
       watch: ['The data privacy page is about models sold by Azure. Claude is offered through a different arrangement, so ask which terms apply to each model you deploy.', 'Preview features can follow different privacy practices.', 'Choosing a Global deployment can change where prompts are processed.'],
-      ask: ['Which models are deployed, and are any of them Marketplace or partner models?', 'Did we apply for modified abuse monitoring, and was it approved?', 'Which deployment type are we on: regional, DataZone, or Global?'] }
+      ask: ['Which models are deployed, and are any of them Marketplace or partner models?', 'Did we apply for modified abuse monitoring, and was it approved?', 'Which deployment type are we on: regional, DataZone, or Global?'] },
+    { id: 'maps', name: 'Google Maps Platform (Routes API)', status: 'direct', checked: 'November 14, 2026', vendorDate: 'Google\'s Service Specific Terms say "Last modified October 28, 2026". The Google documentation pages read showed no date.',
+      summary: 'The Routes API gives a developer drive, walk, bike and transit times between locations. Reps normally meet it only through a tool IT or developers built. It is the service behind the drive-times reference implementation.',
+      claims: [
+        ['Google states that the Distance Matrix API is in legacy status ("This API is now in legacy mode"), and that as of October 2026 it can no longer be enabled for new Google Cloud projects while existing projects remain fully supported. Google has published no shutdown date. Google\'s Routes API migration guide does not label Distance Matrix legacy and gives no end-of-life date.', ['s21', 's22']],
+        ['Google states that for the Routes API computeRouteMatrix method, the number of elements cannot exceed 625 for routes that are not transit, and cannot exceed 100 for transit routes or when traffic-aware optimal routing is chosen. Addresses and place IDs are limited to 50 in total across origins and destinations. The 10 by 10 cap the drive-times example uses (100 elements, 20 address waypoints) is under all of these.', ['s23', 's24']],
+        ['Google\'s terms say, in the Routes API section (19.3): "Customer may temporarily cache latitude (lat) and longitude (lng) values from the Routes API for up to 30 consecutive calendar days, after which Customer must delete the cached latitude and longitude values." The terms that were read give no permission to cache durations or distances. Google\'s policies page adds: "Cache or store Google Maps Content only as expressly permitted under the Google Maps Platform Service Specific Terms."', ['s26', 's27']],
+        ['Google states that walking, bicycling and two-wheeler routes are in beta, and that an app which displays them must show a warning (for example, that sidewalks or bike paths may be missing).', ['s25']]
+      ],
+      watch: ['Google\'s terms may restrict storing results or showing them outside a Google map. Have Legal read them before you build on this.', 'The tool sends addresses to Google. Use business addresses only and never a person\'s home address.', 'Check Google\'s pricing and usage pages for how matrix calls are billed before you scale up.', 'The Routes terms that were read say nothing specific about sending Routes results to a third-party AI model. Legal should confirm what your Google Maps Platform agreement allows.'],
+      ask: ['Who owns the Google key, and is it restricted to the Routes API and our servers?', 'What do Google\'s terms allow us to store or display?', 'Does Legal approve sending customer business addresses to Google?'] }
   ];
   function vendorById(id) { return VENDORS.filter(function (v) { return v.id === id; })[0]; }
   MODELS.forEach(function (m) {
