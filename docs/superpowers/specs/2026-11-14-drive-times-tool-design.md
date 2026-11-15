@@ -72,6 +72,8 @@ Each adapter does three things:
 SDKs are imported lazily inside each adapter, so the core and its tests need none of them. Every adapter accepts an injected client for testing.
 
 - **`bedrock.py` (featured).** Uses `converse` with `toolConfig.tools[].toolSpec.inputSchema.json`. The loop continues while `stopReason == "tool_use"`. For each `toolUse` block it runs the tool and replies with a user message of `toolResult` blocks that carry the matching `toolUseId`, setting `status: "error"` on failure. It works with any model that supports Converse tool use; the README links AWS's model feature matrix.
+- **Bedrock error status.** `toolResult.status` is sent only on failure (parameter `error_status`, default True) because it is documented only for Nova and Claude 3/4 models.
+- **Protocol errors.** Each adapter raises `UnexpectedModelResponse` when a model's reply does not follow the tool-use protocol.
 - **`claude.py`, `openai.py`, `gemini.py`.** Same structure, using each provider's own tool or function-call format.
 
 ## 4. Testing
@@ -97,8 +99,10 @@ reference-implementation/drive-times/
   drive_times/
     __init__.py
     core.py
+    keys.py
     adapters/
       __init__.py
+      common.py
       bedrock.py
       claude.py
       openai.py
@@ -106,9 +110,14 @@ reference-implementation/drive-times/
   examples/
     live_bedrock.py
   tests/
+    fakes.py
     test_core.py
+    test_keys.py
+    test_bedrock.py
     test_adapters.py
 ```
+
+`keys.py` loads the Google key from the environment or AWS Secrets Manager; it imports `boto3` only when called without a client.
 
 ## Future work
 

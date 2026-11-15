@@ -71,11 +71,12 @@ Anything not listed above is **not approved** until IT and Legal approve it.
 - Follow call-recording and consent rules for every region you sell in.
 - Disclose AI use where law or contract requires it, and never deny being an AI when someone sincerely asks.
 - Keep a person approving anything an AI agent sends or changes outside your account.
+- If a developer gives an AI model a tool that calls an outside service (a mapping API, for example), IT approves the service and the key, the key stays on the tool side and never in a prompt, the tool is read-only, and results show their source and time. Check Google's caching terms before storing results. See `reference-implementation/drive-times`.
 - Report mistakes fast. Early reports are valued.
 
 ## 8. Use case catalog
 
-This catalog contains **297** use cases: 110 green, 105 amber, and 82 red. Adjust the rating for each to match your policy.
+This catalog contains **300** use cases: 110 green, 107 amber, and 83 red. Adjust the rating for each to match your policy.
 
 ### Prospecting (49)
 
@@ -273,7 +274,7 @@ This catalog contains **297** use cases: 110 green, 105 amber, and 82 red. Adjus
 | Red (not safe) | Let AI write incident, outage, or layoff communications alone | Augmentation | Sensitive. Needs communications and Legal review. |
 | Amber (guardrails) | Flag churn-risk wording in support tickets and notify the account owner | Analysis | Flag only. A person decides what to do. Check for false alarms and bias. |
 
-### Field sales (60)
+### Field sales (62)
 
 | Light | Use case | Type | Guardrail or reason |
 |---|---|---|---|
@@ -337,8 +338,10 @@ This catalog contains **297** use cases: 110 green, 105 amber, and 82 red. Adjus
 | Red (not safe) | Record an in-person conversation with an AI device without consent | Augmentation | Consent laws apply to in-person recording too. |
 | Red (not safe) | Use AI to profile a customer's employees' personal routines | Augmentation | Invasive and potentially harassment. |
 | Red (not safe) | Trust AI-estimated drive times or distances without checking a map | Analysis | AI does not see live traffic or closures, and a missed appointment costs trust. Instead: confirm the plan in a mapping app. |
+| Amber (guardrails) | Let an AI assistant call an approved mapping tool for real drive times instead of guessing | Augmentation | IT-approved tool with its own key, business addresses only, read-only, results shown with their source and time, and a person confirms tight appointment windows in a mapping app. Developers: see the drive-times reference implementation. |
+| Red (not safe) | Send a rep's home address or a customer contact's home address to a mapping tool through an AI assistant | Augmentation | A home address is personal data, and the mapping vendor becomes another recipient. Instead: use office or business addresses, and get IT and Legal approval before any person-level location data leaves your systems. |
 
-### Sales ops (48)
+### Sales ops (49)
 
 | Light | Use case | Type | Guardrail or reason |
 |---|---|---|---|
@@ -390,6 +393,7 @@ This catalog contains **297** use cases: 110 green, 105 amber, and 82 red. Adjus
 | Amber (guardrails) | Ask an IT-approved assistant (such as Amazon Quick, Gemini Enterprise, or Microsoft Copilot) questions across your connected company files | Augmentation | It only searches what you can already open, so fix over-shared files first. Check any figure against the source. |
 | Amber (guardrails) | Score and route inbound leads with a model-based workflow | Automation | Keep the rules explainable, let a manager override, and review results for bias. |
 | Red (not safe) | Use a personal, free-trial, or self-service cloud AI account for company data | Augmentation | Shadow IT. Your company loses control, retention settings, and audit logs. |
+| Amber (guardrails) | Estimate territory coverage by computing drive times from each office to account locations | Analysis | Company and office addresses only, never a rep's or contact's home. Use an approved tool and key, keep the results to the aggregate, and treat the numbers as estimates. |
 
 ### Coaching (18)
 
@@ -850,6 +854,31 @@ Sources:
 4. Microsoft, [Publish agents to Microsoft Copilot and Microsoft Teams](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/publish-copilot). Wording read from a search summary, not the page. November 11, 2026.
 
 Questions to ask: Which models are deployed, and are any of them partner models? Did we apply for modified abuse monitoring? Which deployment type are we on: regional, DataZone, or Global?
+
+### Google Maps Platform (Routes API)
+
+- **Check status:** Checked at source. Checked November 14, 2026. Google's Service Specific Terms say "Last modified October 28, 2026". The Google documentation pages read showed no date.
+- **Summary:** The Routes API gives a developer drive, walk, bike and transit times between locations. Reps normally meet it only through a tool IT or developers built. It is the service behind the drive-times reference implementation.
+- Google states that the Distance Matrix API is in legacy status ("This API is now in legacy mode"), and that as of October 2026 it can no longer be enabled for new Google Cloud projects while existing projects remain fully supported. Google has published no shutdown date. Google's Routes API migration guide does not label Distance Matrix legacy and gives no end-of-life date. [1][2]
+- Google states that for the Routes API computeRouteMatrix method, the number of elements cannot exceed 625 for routes that are not transit, and cannot exceed 100 for transit routes or when traffic-aware optimal routing is chosen. Addresses and place IDs are limited to 50 in total across origins and destinations. The 10 by 10 cap the drive-times example uses (100 elements, 20 address waypoints) is under all of these. [3][4]
+- Google's terms say, in the Routes API section (19.3): "Customer may temporarily cache latitude (lat) and longitude (lng) values from the Routes API for up to 30 consecutive calendar days, after which Customer must delete the cached latitude and longitude values." The terms that were read give no permission to cache durations or distances. Google's policies page adds: "Cache or store Google Maps Content only as expressly permitted under the Google Maps Platform Service Specific Terms." [5][6]
+- Google states that walking, bicycling and two-wheeler routes are in beta, and that an app which displays them must show a warning (for example, that sidewalks or bike paths may be missing). [7]
+- **Watch out:** Google's terms may restrict storing results or showing them outside a Google map. Have Legal read them before you build on this.
+- **Watch out:** The tool sends addresses to Google. Use business addresses only and never a person's home address.
+- **Watch out:** Check Google's pricing and usage pages for how matrix calls are billed before you scale up.
+- **Watch out:** The Routes terms that were read say nothing specific about sending Routes results to a third-party AI model. Legal should confirm what your Google Maps Platform agreement allows.
+
+Sources:
+
+1. Google, [Distance Matrix API overview (Google Maps Platform)](https://developers.google.com/maps/documentation/distance-matrix/overview). Google documentation. No page date was captured. Opened and read November 14, 2026.
+2. Google, [Routes API migration guide (Google Maps Platform)](https://developers.google.com/maps/documentation/routes/migrate-routes). Google documentation. No page date was captured. Opened and read November 14, 2026.
+3. Google, [Compute a route matrix (Routes API guide)](https://developers.google.com/maps/documentation/routes/compute_route_matrix). Google documentation. No page date was captured. Opened and read November 14, 2026.
+4. Google, [Method: computeRouteMatrix (Routes API reference)](https://developers.google.com/maps/documentation/routes/reference/rest/v2/TopLevel/computeRouteMatrix). Google documentation. No page date was captured. Opened and read November 14, 2026.
+5. Google, [Google Maps Platform Service Specific Terms](https://cloud.google.com/maps-platform/terms/maps-service-terms). Page says "Last modified October 28, 2026". The page was read from the downloaded page text, because the fetch tool truncated it. Opened and read November 14, 2026.
+6. Google, [Routes API policies (Google Maps Platform)](https://developers.google.com/maps/documentation/routes/policies). Google documentation. No page date was captured. Opened and read November 14, 2026.
+7. Google, [RouteTravelMode (Routes API reference)](https://developers.google.com/maps/documentation/routes/reference/rest/v2/RouteTravelMode). Google documentation. No page date was captured. Opened and read November 14, 2026.
+
+Questions to ask: Who owns the Google key, and is it restricted to the Routes API and our servers? What do Google's terms allow us to store or display? Does Legal approve sending customer business addresses to Google?
 
 ## 13. Roles and responsibilities
 

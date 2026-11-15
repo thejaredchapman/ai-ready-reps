@@ -12,7 +12,7 @@ This is a personal portfolio project by [Jared Chapman](https://www.linkedin.com
 
 - AI basics for people who have never used AI at work
 - The three kinds of AI help: augmentation, analysis, and automation
-- A library of 297 sales use cases rated green (safe), amber (guardrails), or red (not safe)
+- A library of 300 sales use cases rated green (safe), amber (guardrails), or red (not safe)
 - A prompt library with 25 copy-ready prompts
 - A playbook with worked examples, customer scripts, and a rep FAQ
 - Go-to-market guidance for 10 roles, plus a time-saved calculator
@@ -24,6 +24,7 @@ This is a personal portfolio project by [Jared Chapman](https://www.linkedin.com
 ## Reference implementation and pilot
 
 - [`reference-implementation/account-brief`](./reference-implementation/account-brief/): a small working tool that follows the guide's own amber guardrails for "draft an account brief from public information": public data only, read-only research, every source cited, and a person approves before anything is exported. Tested, standard library only, no AI model.
+- [`reference-implementation/drive-times`](./reference-implementation/drive-times/): a small working tool that lets an AI model ask Google's Routes API for real drive times instead of guessing. It is defined once and has adapters for Amazon Bedrock (shown with the Converse API), Claude, OpenAI and Gemini. Business addresses only, read-only, every result labelled with its source and time. Tested offline; the core is standard library only.
 - [`pilot/`](./pilot/): a 90-day pilot kit for 3 to 5 reps (quiz before and after, green use cases tried). No pilot has been run yet, so the repository contains no results.
 
 ## For companies
@@ -45,7 +46,7 @@ Vendor terms change often. Confirm anything that matters in your contract.
 |---|---|
 | `index.html` | The whole site: HTML, CSS, and JavaScript in one file, with no build step |
 | `ai-ready-reps-company-guide.md` | Downloadable company template |
-| `reference-implementation/` | The account-brief example and its tests |
+| `reference-implementation/` | The account-brief and drive-times examples and their tests |
 | `pilot/` | 90-day pilot plan, tracker template, and summary script |
 | `LICENSE` | MIT license |
 
