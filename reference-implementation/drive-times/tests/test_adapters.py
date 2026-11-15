@@ -173,6 +173,27 @@ class GeminiAdapter(unittest.TestCase):
         with self.assertRaises(TurnLimitError):
             gemini.run(make_tool(max_calls=20), client, "m", "q", max_turns=2)
 
+    def test_replies_without_usable_content_raise(self):
+        cases = {
+            "candidates None": NS(candidates=None),
+            "candidates empty": NS(candidates=[]),
+            "content None": NS(candidates=[NS(content=None)]),
+            "parts None": NS(candidates=[NS(content=NS(role="model", parts=None))]),
+        }
+        for label, reply in cases.items():
+            with self.subTest(label):
+                client = FakeGemini([reply])
+                with self.assertRaises(UnexpectedModelResponse):
+                    gemini.run(make_tool(), client, "m", "q")
+                self.assertEqual(len(client.requests), 1)
+
+    def test_finish_reason_is_named_in_the_error(self):
+        client = FakeGemini([NS(candidates=[NS(finish_reason="SAFETY", content=None)])])
+        with self.assertRaises(UnexpectedModelResponse) as ctx:
+            gemini.run(make_tool(), client, "m", "q")
+        self.assertIn("SAFETY", str(ctx.exception))
+        self.assertEqual(len(client.requests), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

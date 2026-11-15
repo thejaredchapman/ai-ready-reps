@@ -6,7 +6,7 @@ plain dict, which the SDK accepts, so this module never imports google-genai.
 
 The tool schema avoids features Gemini's schema subset rejects (no additionalProperties, oneOf or $ref).
 """
-from .common import MAX_TURNS, SYSTEM_PROMPT, TurnLimitError, run_tool_call
+from .common import MAX_TURNS, SYSTEM_PROMPT, TurnLimitError, UnexpectedModelResponse, run_tool_call
 
 
 def declaration(tool):
@@ -22,7 +22,13 @@ def run(tool, client, model, user_text, system=SYSTEM_PROMPT, max_turns=MAX_TURN
     contents = [{"role": "user", "parts": [{"text": user_text}]}]
     for _ in range(max_turns):
         response = client.models.generate_content(model=model, contents=contents, config=config)
-        content = response.candidates[0].content
+        candidates = getattr(response, "candidates", None)
+        candidate = candidates[0] if candidates else None
+        content = getattr(candidate, "content", None)
+        if not getattr(content, "parts", None):
+            raise UnexpectedModelResponse(
+                "the reply had no usable content (finish_reason: %s)"
+                % getattr(candidate, "finish_reason", "none"))
         contents.append(content)
         calls = [p.function_call for p in content.parts if getattr(p, "function_call", None)]
         if not calls:
