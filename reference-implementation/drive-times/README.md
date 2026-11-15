@@ -33,6 +33,8 @@ your code --> adapters/<provider>.py --> core.DriveTimesTool --> Routes API
 
 ## Amazon Bedrock
 
+The package has no installer, so run the sample from `reference-implementation/drive-times` or put that folder on `PYTHONPATH`.
+
 ```python
 import boto3
 from drive_times import DriveTimesTool, keys
@@ -50,7 +52,7 @@ Not every Bedrock model supports tool use through Converse. Check [AWS's model f
 
 One more model difference. AWS documents the `toolResult` `status` field as supported only for Amazon Nova and Anthropic Claude 3 and 4 models. So `bedrock.run` sends no `status` on success. On failure it sends `status: "error"` only when `error_status=True`, which is the default. The error text is always in the content JSON, so a model that ignores `status` still sees it. If you use any other model, pass `error_status=False`.
 
-Give the model IAM permission for `bedrock:InvokeModel` only on that model, and give the key's secret its own narrow `secretsmanager:GetSecretValue` permission.
+General AWS least-privilege guidance (not a statement from AWS documentation read for this project): give the role that runs this code `bedrock:InvokeModel` only on the chosen model, and `secretsmanager:GetSecretValue` only on the key's secret. If the secret uses a customer-managed KMS key, that role also needs `kms:Decrypt` on that key.
 
 ## Other providers
 
@@ -78,7 +80,7 @@ As of 2026-11-14, cost depends on the number of origin and destination pairs and
 
 ```sh
 cd reference-implementation/drive-times
-python3 -m unittest discover -s tests -t . -v      # 57 tests, no network, no credentials
+python3 -m unittest discover -s tests -t . -v      # 60 tests, no network, no credentials
 
 # Live check, needs real credentials and costs a little:
 BEDROCK_MODEL_ID=<model> GOOGLE_MAPS_API_KEY=<key> python3 examples/live_bedrock.py
@@ -91,6 +93,7 @@ BEDROCK_MODEL_ID=<model> GOOGLE_MAPS_API_KEY=<key> python3 examples/live_bedrock
 - It does not cache results. See "Future work".
 - It does not hide that `WALK` and `BICYCLE` are beta. See "Cost and terms".
 - Times are estimates. It cannot see closures that happened after Google's data.
+- When Google returns an error, the first 300 characters of its response text are passed to the model inside the error result (the key is redacted from it).
 
 ## Future work
 

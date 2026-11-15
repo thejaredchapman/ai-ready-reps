@@ -1,7 +1,7 @@
 # Drive-times tool: provider-neutral Google routing for AI models (with Amazon Bedrock)
 
 Date: 2026-11-14
-Status: Design approved, awaiting spec review
+Status: Implemented (see the plan and notes in docs/superpowers/)
 
 ## Goal
 
@@ -35,7 +35,7 @@ These follow the guide's own amber guardrails.
 - **Business addresses only, never a person's home.** The tool description tells the model so. `core.py` adds a best-effort check; the policy text is the real control.
 - **Read-only.** The tool computes times and distances. It never writes to a CRM, calendar, or any other system.
 - **Provenance on every result.** Each result carries `source: "Google Routes API"`, `retrieved_at`, `depart_at`, the travel mode, and the traffic model. The README and tool description tell the model to present results as estimates, not promises.
-- **Caps.** At most 10 origins by 10 destinations per call, and a per-run call budget in the adapter loop.
+- **Caps.** At most 10 origins by 10 destinations per call, and a per-run call budget held on the `DriveTimesTool` instance (create one instance per run; it is not thread-safe).
 - **Key handling.** The Google API key comes from an environment variable or AWS Secrets Manager. It is never put in a prompt and is redacted from logs and error messages.
 
 ## 2. Tool contract (`core.py`, standard library only)

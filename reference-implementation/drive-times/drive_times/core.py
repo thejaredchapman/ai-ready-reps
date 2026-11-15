@@ -113,7 +113,9 @@ def parse_depart_at(value, mode, now):
 
 def parse_duration(text):
     """Routes API durations look like '165s' or '165.5s'."""
-    m = re.fullmatch(r"(\d+(?:\.\d+)?)s", text or "")
+    if not isinstance(text, str):
+        return None
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)s", text)
     return int(round(float(m.group(1)))) if m else None
 
 
@@ -190,10 +192,22 @@ class DriveTimesTool:
         self._calls_left = max_calls
 
     def _key(self):
-        key = self._api_key or (os.environ.get(KEY_ENV) or "").strip()
+        key = (self._api_key or os.environ.get(KEY_ENV) or "").strip()
         if not key:
             raise ConfigError("set %s, or pass api_key (see drive_times/keys.py for Secrets Manager)" % KEY_ENV)
+        # A key with whitespace or control characters cannot be a real key, and http.client would
+        # echo it (as a repr) in its error text. Refuse it here without quoting it.
+        if any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in key):
+            raise ConfigError("the API key contains whitespace or control characters; check how it was loaded")
         return key
+
+    @staticmethod
+    def _redact(text, key):
+        # Cover the plain key plus the repr forms that http.client puts in header errors.
+        for form in (key, repr(key)[1:-1], repr(key.encode())[2:-1]):
+            if form:
+                text = text.replace(form, "[redacted]")
+        return text
 
     @staticmethod
     def _waypoints(value, label):
@@ -230,9 +244,9 @@ class DriveTimesTool:
         try:
             raw = self._transport.post(ROUTES_URL, headers, body)
         except ToolError as e:
-            failure = type(e)(str(e).replace(key, "[redacted]"))
+            failure = type(e)(self._redact(str(e), key))
         except Exception as e:
-            failure = UpstreamError("routing service call failed: " + str(e).replace(key, "[redacted]"))
+            failure = UpstreamError("routing service call failed: " + self._redact(str(e), key))
         if failure is not None:
             # Raised outside the except block so the key-bearing original is not kept as __context__.
             raise failure from None
@@ -248,6 +262,10 @@ class DriveTimesTool:
             for field in ("originIndex", "destinationIndex"):
                 if field in item and (not isinstance(item[field], int) or isinstance(item[field], bool)):
                     raise UpstreamError("unexpected response from the routing service")
+            # Rule: a present "duration" must be a string, so an explicit null is malformed;
+            # a missing key is fine (no duration for that element).
+            if "duration" in item and not isinstance(item["duration"], str):
+                raise UpstreamError("unexpected response from the routing service")
             if "status" in item and not isinstance(item["status"], dict):
                 raise UpstreamError("unexpected response from the routing service")
             if "distanceMeters" in item and (not isinstance(item["distanceMeters"], (int, float))

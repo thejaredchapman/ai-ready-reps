@@ -164,7 +164,8 @@ class Result(unittest.TestCase):
 
     def test_malformed_elements_are_upstream_errors(self):
         for bad in [["x"], [None], [{"originIndex": "a"}], [{"destinationIndex": True}],
-                    [{"status": "bad"}], [{"distanceMeters": "far"}], [{"distanceMeters": True}]]:
+                    [{"status": "bad"}], [{"distanceMeters": "far"}], [{"distanceMeters": True}],
+                    [{"duration": 5}], [{"duration": None}], [{"duration": ["1s"]}]]:
             with self.assertRaises(UpstreamError, msg=repr(bad)):
                 make_tool(transport=FakeTransport(bad)).call(GOOD_ARGS)
 
@@ -200,6 +201,36 @@ class KeyAndBudget(unittest.TestCase):
             self.assertTrue(exc.__suppress_context__)
             formatted = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
             self.assertNotIn(KEY, formatted)
+
+    def test_caller_supplied_key_is_stripped(self):
+        transport = FakeTransport(matrix_response())
+        make_tool(api_key=KEY + "\n", transport=transport).call(GOOD_ARGS)
+        self.assertEqual(transport.calls[0][1]["X-Goog-Api-Key"], KEY)
+
+    def test_key_with_whitespace_or_control_characters_is_a_config_error(self):
+        for bad in ["AIza SECRET123", "AIza\tSECRET123", "AIza\x01SECRET123", "AIza\x7fSECRET123", "  \n"]:
+            transport = FakeTransport(matrix_response())
+            with self.assertRaises(ConfigError, msg=repr(bad)) as ctx:
+                make_tool(api_key=bad, transport=transport).call(GOOD_ARGS)
+            self.assertNotIn("SECRET123", str(ctx.exception))
+            self.assertEqual(transport.calls, [])
+
+    def test_real_transport_error_with_repr_of_key_is_redacted(self):
+        key = "AIza'SECRET\\KEY123"
+        leaks = [key, repr(key)[1:-1], repr(key.encode())[2:-1], "SECRET"]
+
+        def opener(req, timeout):
+            raise ValueError("Invalid header value b'" + repr(key.encode())[2:-1] + "' and " + repr(key))
+
+        tool = make_tool(api_key=key, transport=UrllibTransport(opener=opener))
+        with self.assertRaises(UpstreamError) as ctx:
+            tool.call(GOOD_ARGS)
+        text = str(ctx.exception)
+        for leak in leaks[:3]:
+            self.assertNotIn(leak, text)
+        self.assertIn("[redacted]", text)
+        self.assertIsNone(ctx.exception.__cause__)
+        self.assertIsNone(ctx.exception.__context__)
 
     def test_call_budget(self):
         tool = make_tool(max_calls=2)
